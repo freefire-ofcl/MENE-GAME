@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neon App Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: 'Poppins', sans-serif;
+    color: #fff;
+    background-color: #0e0e0e;
+    background-image:
+      radial-gradient(circle at top left, rgba(159, 0, 255, 0.2), transparent 30%),
+      radial-gradient(circle at bottom right, rgba(0, 255, 255, 0.2), transparent 30%);
+    background-attachment: fixed;
+  }
+  h1, h2, h3 {
+    background: linear-gradient(90deg, #ff00ff, #9f00ff, #00ffff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    margin: 0 0 14px;
+    line-height: 1.3;
+  }
+  .glass {
+    background: rgba(20, 20, 30, 0.5);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 25px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 24px;
+  }
+  button {
+    font-family: inherit;
+    color: #fff;
+    cursor: pointer;
+    border-radius: 50px;
+    padding: 10px 22px;
+    font-size: 14px;
+    border: none;
+    background: none;
+    transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+  }
+  button:hover { transform: scale(1.05); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .btn-solid { background: linear-gradient(90deg, #ff00ff, #9f00ff); }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid #00ffff;
+    box-shadow: 0 0 8px rgba(0, 255, 255, 0.6), inset 0 0 6px rgba(0, 255, 255, 0.3);
+  }
+  .btn-danger {
+    background: transparent;
+    border: 1px solid #ff3c78;
+    box-shadow: 0 0 8px rgba(255, 60, 120, 0.6);
+  }
+  .btn-small { padding: 7px 16px; font-size: 13px; }
+  input, textarea, select {
+    width: 100%;
+    background: rgba(0, 0, 0, 0.4);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 15px;
+    padding: 12px 16px;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    margin-bottom: 14px;
+  }
+  input:focus, textarea:focus, select:focus {
+    border-color: #00ffff;
+    box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+  }
+  select option { background: #14141e; color: #fff; }
+  textarea { min-height: 90px; resize: vertical; }
+  label { font-size: 13px; opacity: 0.8; display: block; margin-bottom: 6px; }
+  .meta { font-size: 12px; opacity: 0.7; }
+  .status { font-size: 13px; margin-top: 10px; min-height: 18px; }
+  .status.error { color: #ff7aa6; }
+  .status.ok { color: #00ffff; }
+  .empty { opacity: 0.6; font-size: 14px; text-align: center; padding: 12px 0; }
+  .hidden { display: none !important; }
+
+  /* Header */
+  header.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin: 16px 20px 0;
+    padding: 16px 22px;
+  }
+  .brand-group { display: flex; align-items: center; gap: 12px; }
+  .brand { font-size: 22px; margin: 0; }
+  .menu-btn { font-size: 20px; padding: 6px 14px; }
+  .quick-nav, .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+  .filters button, .quick-nav button { padding: 8px 16px; }
+  .filters button.active {
+    background: linear-gradient(90deg, #ff00ff, #9f00ff);
+    border: none;
+    box-shadow: none;
+  }
+  .search { width: 240px; margin: 0; }
+  @media (max-width: 700px) { .search { width: 100%; } }
+
+  /* Grid */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+    padding: 24px 20px;
+  }
+  @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .grid { grid-template-columns: 1fr; padding: 16px; } }
+  .card { display: flex; flex-direction: column; gap: 12px; }
+  .card-title { font-weight: 700; font-size: 16px; }
+  .card .row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* Square logos */
+  .logo, .placeholder-logo {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    max-width: 180px;
+    margin: 0 auto;
+    border-radius: 18px;
+    object-fit: cover;
+    background: rgba(0, 0, 0, 0.4);
+  }
+  .placeholder-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 56px;
+    font-weight: 700;
+    background: linear-gradient(135deg, rgba(255, 0, 255, 0.35), rgba(0, 255, 255, 0.35));
+  }
+
+  /* Side drawer */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+    z-index: 40;
+  }
+  .overlay.open { opacity: 1; pointer-events: auto; }
+  .side {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 260px;
+    border-radius: 0 25px 25px 0;
+    transform: translateX(-105%);
+    transition: transform 0.3s;
+    z-index: 50;
+  }
+  .side.open { transform: translateX(0); }
+  .side a {
+    display: block;
+    padding: 12px 18px;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 50px;
+    margin-bottom: 8px;
+  }
+  .side a:hover { background: rgba(0, 255, 255, 0.12); }
+
+  /* Views */
+  .view { padding: 24px 20px; }
+  .form-box { max-width: 640px; margin: 0 auto; }
+  .upload-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .upload-row input[type="text"], .upload-row textarea { flex: 1; min-width: 180px; margin-bottom: 0; }
+  .upload-row textarea { min-height: 60px; font-family: monospace; font-size: 13px; }
+  .file-btn {
+    display: inline-block;
+    margin: 0;
+    padding: 10px 20px;
+    border-radius: 50px;
+    background: linear-gradient(90deg, #ff00ff, #9f00ff);
+    cursor: pointer;
+    font-size: 14px;
+    transition: transform 0.2s;
+  }
+  .file-btn:hover { transform: scale(1.05); }
+  .info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .preview {
+    display: block;
+    width: 160px;
+    height: 160px;
+    object-fit: cover;
+    border-radius: 18px;
+    background: rgba(0, 0, 0, 0.4);
+    margin: 0 0 14px;
+  }
+
+  /* Admin Help chat */
+  .chat-box {
+    max-height: 380px;
+    min-height: 120px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+    margin-bottom: 14px;
+    border-radius: 18px;
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .bubble {
+    max-width: 85%;
+    padding: 9px 13px;
+    border-radius: 16px;
+    font-size: 14px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .bubble small { display: block; opacity: 0.7; font-size: 11px; margin-bottom: 3px; }
+  .bubble.user { align-self: flex-end; background: linear-gradient(90deg, #ff00ff, #9f00ff); }
+  .bubble.admin { align-self: flex-start; background: rgba(0, 255, 255, 0.12); border: 1px solid rgba(0, 255, 255, 0.3); }
+
+  /* Reviews popup */
+  .popup {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 80;
+  }
+  .popup.open { display: flex; }
+  .popup-box {
+    width: 100%;
+    max-width: 560px;
+    max-height: 92vh;
+    overflow-y: auto;
+    position: relative;
+  }
+  .popup-close { position: absolute; top: 16px; right: 16px; }
+  .details-head { display: flex; gap: 18px; align-items: center; margin-bottom: 18px; padding-right: 70px; }
+  .details-head .logo, .details-head .placeholder-logo { width: 110px; height: 110px; max-width: none; margin: 0; font-size: 40px; }
+  .details-head h2 {
+    background: linear-gradient(90deg, #ff00ff, #9f00ff, #00ffff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    margin: 0 0 6px;
+    font-size: 22px;
+  }
+  .divider { border: none; border-top: 1px solid rgba(255, 255, 255, 0.15); margin: 18px 0; }
+  .review-list { max-height: 240px; overflow-y: auto; }
+  .review {
+    padding: 12px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 15px;
+    margin-bottom: 10px;
+    background: rgba(0, 0, 0, 0.25);
+  }
+  .review-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .review p { margin: 8px 0 0; font-size: 14px; line-height: 1.5; word-break: break-word; }
+  .gold { color: #00ffff; text-shadow: 0 0 6px #00ffff; letter-spacing: 2px; }
+  .stars { display: flex; gap: 6px; margin-bottom: 14px; }
+  .stars span {
+    cursor: pointer;
+    font-size: 28px;
+    color: rgba(255, 255, 255, 0.3);
+    transition: color 0.15s, text-shadow 0.15s;
+  }
+  .stars span.on { color: #00ffff; text-shadow: 0 0 8px #00ffff; }
+
+  /* Full-screen game player */
+  .player {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    background: #000;
+    z-index: 100;
+    display: none;
+  }
+  .player.open { display: block; }
+  .player iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .player-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 101;
+    padding: 10px 18px;
+    background: rgba(20, 20, 30, 0.7);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+  }
+
+  /* Toasts */
+  .toast-wrap {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: calc(100vw - 40px);
+  }
+  .toast { padding: 12px 20px; font-size: 14px; border-radius: 25px; animation: slideIn 0.3s ease; }
+  .toast.error { border-color: #ff3c78; }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } }
+</style>
+</head>
+<body>
+
+<header class="glass topbar">
+  <div class="brand-group">
+    <button type="button" class="btn-outline menu-btn" id="menuBtn" aria-label="Menu">&#9776;</button>
+    <h1 class="brand">Neon App Hub</h1>
+  </div>
+  <div class="quick-nav">
+    <button type="button" class="btn-solid btn-small" data-nav="profile">Profile</button>
+    <button type="button" class="btn-solid btn-small" data-nav="upload">Upload</button>
+  </div>
+  <div class="filters" id="filters">
+    <button type="button" class="btn-outline active" data-filter="all">All</button>
+    <button type="button" class="btn-outline" data-filter="Game">Games</button>
+    <button type="button" class="btn-outline" data-filter="App">Apps</button>
+  </div>
+  <input class="search" id="search" type="search" placeholder="Search apps and games...">
+</header>
+
+<!-- Side menu -->
+<div class="overlay" id="overlay"></div>
+<nav class="glass side" id="side">
+  <h2 style="font-size:22px;">Menu</h2>
+  <a href="#" data-nav="home">Home</a>
+  <a href="#" data-nav="profile">User Profile</a>
+  <a href="#" data-nav="upload">Upload App/Game</a>
+  <a href="#" data-nav="help">Admin Help</a>
+</nav>
+
+<main>
+  <!-- Home: grid of published items -->
+  <section id="homeView" class="grid"></section>
+
+  <!-- User Profile -->
+  <section id="profileView" class="view hidden">
+    <div class="glass form-box">
+      <h2>User Profile</h2>
+      <form id="profileForm">
+        <label for="pName">Name</label>
+        <input id="pName" required>
+        <label for="pEmail">Email</label>
+        <input id="pEmail" type="email" required>
+        <button type="submit" class="btn-solid">Save Profile</button>
+        <div class="status" id="profileStatus"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Upload App/Game -->
+  <section id="uploadView" class="view hidden">
+    <div class="glass form-box">
+      <h2>Upload App/Game</h2>
+      <form id="uploadForm">
+        <label>HTML File</label>
+        <div class="upload-row">
+          <label class="file-btn" for="uHtmlFile">Choose .html file</label>
+          <span class="meta" id="uHtmlInfo">No file chosen</span>
+          <input id="uHtmlFile" type="file" accept=".html,.htm" class="hidden">
+        </div>
+
+        <label for="uHtmlCode">Or paste HTML code</label>
+        <textarea id="uHtmlCode" rows="6" placeholder="এখানে HTML কোড পেস্ট করুন..." style="font-family:monospace;font-size:13px;"></textarea>
+
+        <label for="uTitle">Title</label>
+        <input id="uTitle" required>
+
+        <label for="uLogoUrl">Logo</label>
+        <div class="upload-row">
+          <textarea id="uLogoUrl" rows="2" placeholder='Paste image HTML like <img src="..."> or an image URL'></textarea>
+          <label class="file-btn" for="uLogoFile">Upload image</label>
+          <input id="uLogoFile" type="file" accept="image/*" class="hidden">
+        </div>
+        <div class="info-row">
+          <span class="meta" id="uLogoInfo">No logo</span>
+          <button type="button" class="btn-outline btn-small hidden" id="uLogoClear">Remove</button>
+        </div>
+        <img id="uLogoPreview" class="preview hidden" alt="Logo preview">
+
+        <label for="uType">Type</label>
+        <select id="uType">
+          <option value="Game">Game</option>
+          <option value="App">App</option>
+        </select>
+
+        <button type="submit" class="btn-solid">Publish</button>
+        <div class="status" id="uploadStatus"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Admin Help: chat with the admin -->
+  <section id="helpView" class="view hidden">
+    <div class="glass form-box">
+      <h2>Admin Help</h2>
+      <p class="meta" style="margin-bottom:14px;">মেসেজ লিখে পাঠান। অ্যাডমিন এখানেই উত্তর দেবেন, আপনি উত্তর এখানে দেখতে পাবেন।</p>
+      <div class="chat-box" id="chatBox"></div>
+      <form id="chatForm">
+        <textarea id="chatText" rows="3" placeholder="আপনার মেসেজ লিখুন..."></textarea>
+        <button type="submit" class="btn-solid" id="chatSend">Send</button>
+        <div class="status" id="chatStatus"></div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<!-- Details & reviews -->
+<div class="popup" id="detailsPopup">
+  <div class="glass popup-box">
+    <button type="button" class="btn-outline btn-small popup-close" id="detailsClose">&#10005;</button>
+
+    <div class="details-head">
+      <div id="dLogo"></div>
+      <div>
+        <h2 id="dTitle"></h2>
+        <div class="meta" id="dMeta"></div>
+        <button type="button" class="btn-solid btn-small" id="detailsPlay" style="margin-top:12px;">Play</button>
+      </div>
+    </div>
+
+    <h3>Reviews</h3>
+    <div class="review-list" id="reviewList"></div>
+
+    <hr class="divider">
+
+    <h3>Write a review</h3>
+    <form id="reviewForm">
+      <label for="rName">Your name</label>
+      <input id="rName" placeholder="Your name">
+
+      <label>Your rating</label>
+      <div class="stars" id="pickStars">
+        <span data-pick="1">&#9733;</span>
+        <span data-pick="2">&#9733;</span>
+        <span data-pick="3">&#9733;</span>
+        <span data-pick="4">&#9733;</span>
+        <span data-pick="5">&#9733;</span>
+      </div>
+
+      <label for="rText">Review (optional)</label>
+      <textarea id="rText" placeholder="What did you think?"></textarea>
+
+      <button type="submit" class="btn-solid" id="reviewSubmit">Submit Review</button>
+    </form>
+    <p class="status ok hidden" id="reviewDone">You have already reviewed this on this device.</p>
+  </div>
+</div>
+
+<!-- Full-screen game player: runs the published HTML inside this page -->
+<div class="player" id="player">
+  <button type="button" class="btn-outline player-close" id="closePlayer">&#10005; Close</button>
+  <iframe id="playerFrame" title="Game" sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-pointer-lock allow-popups allow-popups-to-escape-sandbox"></iframe>
+</div>
+
+<div class="toast-wrap" id="toasts"></div>
+
+<!-- Firebase compat SDK (CDN, no npm or bundler needed) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDJATo-opSYs21M2u8C3OaoEsRKYRlk8Dk",
+  authDomain: "hiba-5f723.firebaseapp.com",
+  databaseURL: "https://hiba-5f723-default-rtdb.firebaseio.com",
+  projectId: "hiba-5f723",
+  storageBucket: "hiba-5f723.firebasestorage.app",
+  messagingSenderId: "952199292893",
+  appId: "1:952199292893:web:20d459e2f3e0e80114b834",
+  measurementId: "G-8Z1JMGCDH8"
+};
+
+// Separate named instance from the admin panel
+const userApp = firebase.initializeApp(firebaseConfig, 'userApp');
+const db = userApp.database();
+
+// ---------- HELPERS ----------
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const PROFILE_KEY = 'hubProfile';
+const CHAT_KEY = 'supportConversation';
+const PLAYER_CSS = '<style>html, body { margin: 0; padding: 0; height: 100vh; width: 100vw; overflow: hidden; } *, *::before, *::after { box-sizing: border-box; }</style>';
+
+let items = {};
+let currentFilter = 'all';
+let searchText = '';
+let detailKey = null;
+let pickRating = 0;
+let chatId = localStorage.getItem(CHAT_KEY);
+let chatRef = null;
+
+// Show JavaScript errors on screen so problems are visible
+window.addEventListener('error', e => toast('Error: ' + e.message, 'error'));
+
+function toast(msg, type = 'ok') {
+  const el = document.createElement('div');
+  el.className = 'glass toast' + (type === 'error' ? ' error' : '');
+  el.textContent = msg;
+  $('toasts').appendChild(el);
+  setTimeout(() => el.remove(), 4000);
+}
+
+function friendlyError(err) {
+  if (!err) return 'Unknown error';
+  if (err.code === 'PERMISSION_DENIED' || /permission_denied/i.test(err.message || '')) {
+    return 'Permission denied by the database.';
+  }
+  return err.message || String(err);
+}
+
+function fmtTime(ts) {
+  return ts ? new Date(ts).toLocaleString() : '';
+}
+
+function getProfile() {
+  try { return JSON.parse(localStorage.getItem(PROFILE_KEY)) || null; }
+  catch { return null; }
+}
+
+// ---------- HTML VALIDATION ----------
+// Lenient check: accepts a file if it contains HTML-looking tags; rejects empty, binary, or oversized content
+function validateHtml(text) {
+  if (!text || !text.trim()) return 'HTML খালি। ফাইল বেছে নিন বা কোড পেস্ট করুন।';
+  if (text.length > 900000) return 'HTML অনেক বড় (সর্বোচ্চ 900 KB)।';
+  if (text.indexOf('\u0000') !== -1) return 'এটা টেক্সট HTML ফাইল নয়।';
+  if (!/<\s*(!doctype|html|head|body|div|script|style|canvas|main|section|header|footer|nav|article|p|h[1-6]|span|button|svg|img|a|ul|li|table|form|input)\b/i.test(text)) {
+    return 'এটা HTML বলে মনে হচ্ছে না।';
+  }
+  return '';
+}
+
+// ---------- FILE READING ----------
+function cleanHtml(text) {
+  return text.replace(/^\s*```[a-zA-Z]*\s*$/gm, '').trim();
+}
+
+function readHtmlFile(file) {
+  return new Promise((resolve, reject) => {
+    if (!/\.html?$/i.test(file.name)) return reject(new Error('Please choose a .html file.'));
+    if (file.size > 900 * 1024) return reject(new Error('HTML file is too large (max 900 KB).'));
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Could not read the file.'));
+    reader.onload = () => {
+      const text = cleanHtml(reader.result);
+      if (/id="(authView|dashView|homeView|pendingList)"/.test(text)) {
+        return reject(new Error('এটা Neon App Hub-এর নিজের প্যানেলের ফাইল। গেমের HTML ফাইলটি বেছে নিন।'));
+      }
+      const problem = validateHtml(text);
+      if (problem) return reject(new Error(problem));
+      resolve(text);
+    };
+    reader.readAsText(file);
+  });
+}
+
+function imageFileToDataUrl(file, maxSize = 400) {
+  return new Promise((resolve, reject) => {
+    if (!file.type.startsWith('image/')) return reject(new Error('Please choose an image file.'));
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Could not read the image.'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', 0.85));
+      };
+      img.onerror = () => reject(new Error('That image could not be read.'));
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+// Accepts a plain URL, or pasted HTML such as <img src="...">, and returns the image source
+function extractLogo(text) {
+  text = (text || '').trim();
+  if (!text) return '';
+  if (/<img/i.test(text)) {
+    const doc = new DOMParser().parseFromString(text, 'text/html');
+    const img = doc.querySelector('img');
+    return img ? (img.getAttribute('src') || '') : '';
+  }
+  return text;
+}
+
+// Logo field: pasted HTML/URL OR uploaded image (stored as data URL)
+function createLogoField(prefix) {
+  let imageData = null;
+
+  function get() {
+    return imageData || extractLogo($(prefix + 'Url').value);
+  }
+
+  function refresh() {
+    const src = get();
+    const preview = $(prefix + 'Preview');
+    if (src) {
+      preview.src = src;
+      preview.classList.remove('hidden');
+    } else {
+      preview.removeAttribute('src');
+      preview.classList.add('hidden');
+    }
+    $(prefix + 'Info').textContent = imageData ? 'Uploaded image' : (src ? 'Logo ready' : 'No logo');
+    $(prefix + 'Clear').classList.toggle('hidden', !src);
+  }
+
+  function clear() {
+    imageData = null;
+    $(prefix + 'Url').value = '';
+    refresh();
+  }
+
+  $(prefix + 'Url').addEventListener('input', () => { imageData = null; refresh(); });
+
+  $(prefix + 'File').addEventListener('change', async e => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      imageData = await imageFileToDataUrl(file);
+      $(prefix + 'Url').value = '';
+      refresh();
+    } catch (err) {
+      toast(err.message, 'error');
+    }
+  });
+
+  $(prefix + 'Clear').addEventListener('click', clear);
+
+  return { get, clear, refresh };
+}
+
+// HTML field: from an uploaded .html file or pasted code
+function createHtmlField(prefix) {
+  let html = '';
+
+  $(prefix + 'Code').addEventListener('input', e => {
+    html = cleanHtml(e.target.value);
+    refresh();
+  });
+
+  function refresh() {
+    $(prefix + 'Info').textContent = html
+      ? `HTML loaded (${Math.max(1, Math.round(html.length / 1024))} KB)`
+      : 'No file chosen';
+  }
+
+  $(prefix + 'File').addEventListener('change', async e => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      html = await readHtmlFile(file);
+      $(prefix + 'Code').value = html;
+      refresh();
+      toast('HTML file loaded.');
+    } catch (err) {
+      toast(err.message, 'error');
+    }
+  });
+
+  return {
+    get: () => html,
+    clear: () => { html = ''; $(prefix + 'Code').value = ''; refresh(); }
+  };
+}
+
+const uLogo = createLogoField('uLogo');
+const uHtml = createHtmlField('uHtml');
+
+// ---------- ITEM DISPLAY ----------
+function avgOf(it) {
+  const count = it.ratingCount || 0;
+  return count ? ((it.ratingSum || 0) / count).toFixed(1) : '–';
+}
+
+function logoHtml(it) {
+  const initial = esc((it.title || '?').charAt(0).toUpperCase());
+  if (it.logoUrl) {
+    return `<img class="logo" src="${esc(it.logoUrl)}" alt="" data-initial="${initial}" referrerpolicy="no-referrer">`;
+  }
+  return `<div class="placeholder-logo">${initial}</div>`;
+}
+
+// If a logo image fails to load, show the letter placeholder instead
+document.addEventListener('error', e => {
+  const img = e.target;
+  if (!img || img.tagName !== 'IMG' || !img.dataset.initial) return;
+  const ph = document.createElement('div');
+  ph.className = 'placeholder-logo';
+  ph.textContent = img.dataset.initial;
+  img.replaceWith(ph);
+}, true);
+
+// Keeps links and forms inside the game from loading the home page into the player
+const PLAYER_GUARD = '<script>(function(){document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href")||"";if(h.charAt(0)==="#")return;e.preventDefault();if(/^https?:/i.test(h))window.open(h,"_blank");},true);document.addEventListener("submit",function(e){e.preventDefault();},true);})();<\/script>';
+
+function withPlayerStyle(html) {
+  const out = html.replace(/<meta[^>]*http-equiv\s*=\s*["']?refresh[^>]*>/gi, '');
+  const head = PLAYER_CSS + PLAYER_GUARD;
+  if (/<head[^>]*>/i.test(out)) return out.replace(/<head[^>]*>/i, m => m + head);
+  return head + out;
+}
+
+// ---------- ITEMS LIST ----------
+db.ref('items').on('value',
+  snap => {
+    items = snap.val() || {};
+    renderGrid();
+    if (detailKey) renderDetails();
+  },
+  err => toast(friendlyError(err), 'error'));
+
+function renderGrid() {
+  const q = searchText.toLowerCase();
+  const keys = Object.keys(items).filter(key => {
+    const it = items[key];
+    const typeOk = currentFilter === 'all' || it.type === currentFilter;
+    const searchOk = !q || (it.title || '').toLowerCase().includes(q);
+    return typeOk && searchOk;
+  });
+
+  const grid = $('homeView');
+  if (!keys.length) {
+    grid.innerHTML = '<p class="empty" style="grid-column:1/-1;">Nothing here yet.</p>';
+    return;
+  }
+
+  grid.innerHTML = keys.map(key => {
+    const it = items[key];
+    return `
+      <div class="glass card">
+        ${logoHtml(it)}
+        <div>
+          <div class="card-title">${esc(it.title)}</div>
+          <div class="meta">${esc(it.type)} · ★ ${avgOf(it)} (${it.ratingCount || 0} reviews)</div>
+        </div>
+        <div class="row">
+          <button type="button" class="btn-solid btn-small" data-play="${esc(key)}">Play</button>
+          <button type="button" class="btn-outline btn-small" data-details="${esc(key)}">Reviews</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+$('homeView').addEventListener('click', e => {
+  const playBtn = e.target.closest('[data-play]');
+  if (playBtn) return openPlay(playBtn.dataset.play);
+
+  const detailsBtn = e.target.closest('[data-details]');
+  if (detailsBtn) openDetails(detailsBtn.dataset.details);
+});
+
+$('filters').addEventListener('click', e => {
+  const btn = e.target.closest('[data-filter]');
+  if (!btn) return;
+  currentFilter = btn.dataset.filter;
+  document.querySelectorAll('#filters button').forEach(b => b.classList.toggle('active', b === btn));
+  renderGrid();
+});
+
+$('search').addEventListener('input', e => {
+  searchText = e.target.value.trim();
+  renderGrid();
+});
+
+// ---------- PLAY (INSIDE THE PAGE, FULL SCREEN) ----------
+function openPlay(key) {
+  const it = items[key];
+  if (!it) return;
+  if (!it.html) {
+    toast('This item has no game file.', 'error');
+    return;
+  }
+  $('playerFrame').srcdoc = withPlayerStyle(it.html);
+  $('player').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closePlay() {
+  $('player').classList.remove('open');
+  $('playerFrame').srcdoc = '';
+  document.body.style.overflow = '';
+}
+
+$('closePlayer').addEventListener('click', closePlay);
+
+// ---------- DETAILS & REVIEWS ----------
+function openDetails(key) {
+  detailKey = key;
+  pickRating = 0;
+  paintPick();
+  const p = getProfile();
+  $('rName').value = p?.name || '';
+  $('rText').value = '';
+  renderDetails();
+  $('detailsPopup').classList.add('open');
+}
+
+function closeDetails() {
+  detailKey = null;
+  $('detailsPopup').classList.remove('open');
+}
+
+function renderDetails() {
+  const it = items[detailKey];
+  if (!it) { closeDetails(); return; }
+
+  $('dLogo').innerHTML = logoHtml(it);
+  $('dTitle').textContent = it.title || '';
+  $('dMeta').textContent = `${it.type} · ★ ${avgOf(it)} (${it.ratingCount || 0} reviews)`;
+
+  const list = Object.values(it.reviews || {})
+    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+  $('reviewList').innerHTML = list.length
+    ? list.map(r => `
+        <div class="review">
+          <div class="review-head">
+            <strong>${esc(r.name || 'Anonymous')}</strong>
+            <span class="gold">${'★'.repeat(r.rating || 0)}</span>
+          </div>
+          ${r.text ? `<p>${esc(r.text)}</p>` : ''}
+        </div>`).join('')
+    : '<p class="empty">No reviews yet. Be the first!</p>';
+
+  const reviewed = localStorage.getItem('reviewed:' + detailKey);
+  $('reviewForm').classList.toggle('hidden', !!reviewed);
+  $('reviewDone').classList.toggle('hidden', !reviewed);
+}
+
+function paintPick() {
+  document.querySelectorAll('#pickStars [data-pick]').forEach(s =>
+    s.classList.toggle('on', Number(s.dataset.pick) <= pickRating));
+}
+
+$('pickStars').addEventListener('click', e => {
+  const star = e.target.closest('[data-pick]');
+  if (!star) return;
+  pickRating = Number(star.dataset.pick);
+  paintPick();
+});
+
+$('reviewForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const key = detailKey;
+  if (!key) return;
+
+  if (localStorage.getItem('reviewed:' + key)) {
+    toast('You have already reviewed this.', 'error');
+    return;
+  }
+  if (!pickRating) {
+    toast('Please choose a star rating first.', 'error');
+    return;
+  }
+
+  const rating = pickRating;
+  const name = $('rName').value.trim() || 'Anonymous';
+  const text = $('rText').value.trim();
+
+  $('reviewSubmit').disabled = true;
+  try {
+    await db.ref(`items/${key}/ratingSum`).transaction(v => (v || 0) + rating);
+    await db.ref(`items/${key}/ratingCount`).transaction(v => (v || 0) + 1);
+
+    let reviewSaved = true;
+    try {
+      await db.ref(`items/${key}/reviews`).push({
+        name,
+        rating,
+        text,
+        createdAt: firebase.database.ServerValue.TIMESTAMP
+      });
+    } catch (err) {
+      reviewSaved = false;
+    }
+
+    localStorage.setItem('reviewed:' + key, String(rating));
+    $('rText').value = '';
+    pickRating = 0;
+    paintPick();
+    toast(reviewSaved
+      ? 'Thanks for your review!'
+      : 'Rating saved. Review text needs one Rules line (see reply).',
+      reviewSaved ? 'ok' : 'error');
+    renderDetails();
+  } catch (err) {
+    toast(friendlyError(err), 'error');
+  } finally {
+    $('reviewSubmit').disabled = false;
+  }
+});
+
+$('detailsPlay').addEventListener('click', () => {
+  if (detailKey) openPlay(detailKey);
+});
+$('detailsClose').addEventListener('click', closeDetails);
+$('detailsPopup').addEventListener('click', e => {
+  if (e.target === $('detailsPopup')) closeDetails();
+});
+
+// ---------- SIDE MENU & VIEWS ----------
+function toggleMenu(force) {
+  const open = typeof force === 'boolean' ? force : !$('side').classList.contains('open');
+  $('side').classList.toggle('open', open);
+  $('overlay').classList.toggle('open', open);
+}
+
+$('menuBtn').addEventListener('click', () => toggleMenu());
+$('overlay').addEventListener('click', () => toggleMenu(false));
+
+// Works for the side menu and the header quick buttons
+document.addEventListener('click', e => {
+  const link = e.target.closest('[data-nav]');
+  if (!link) return;
+  e.preventDefault();
+  showView(link.dataset.nav);
+  toggleMenu(false);
+});
+
+function showView(name) {
+  ['home', 'profile', 'upload', 'help'].forEach(v =>
+    $(v + 'View').classList.toggle('hidden', v !== name));
+  if (name === 'profile') loadProfileForm();
+  if (name === 'help') openChat();
+}
+
+// ---------- USER PROFILE ----------
+function loadProfileForm() {
+  const p = getProfile() || {};
+  $('pName').value = p.name || '';
+  $('pEmail').value = p.email || '';
+  $('profileStatus').textContent = '';
+}
+
+$('profileForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const profile = {
+    name: $('pName').value.trim(),
+    email: $('pEmail').value.trim().toLowerCase()
+  };
+  localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+  $('profileStatus').className = 'status ok';
+  $('profileStatus').textContent = 'Profile saved.';
+});
+
+// ---------- UPLOAD (GOES LIVE AUTOMATICALLY) ----------
+function setUploadStatus(msg, type = '') {
+  $('uploadStatus').className = 'status' + (type ? ' ' + type : '');
+  $('uploadStatus').textContent = msg;
+}
+
+$('uploadForm').addEventListener('submit', async e => {
+  e.preventDefault();
+
+  const profile = getProfile();
+  if (!profile || !profile.name || !profile.email) {
+    toast('Please save your User Profile first.', 'error');
+    showView('profile');
+    return;
+  }
+
+  const html = uHtml.get();
+  const problem = validateHtml(html);
+  if (problem) {
+    setUploadStatus(problem, 'error');
+    return;
+  }
+
+  const title = $('uTitle').value.trim();
+  if (!title) {
+    setUploadStatus('Please enter a title.', 'error');
+    return;
+  }
+
+  setUploadStatus('Publishing...');
+  try {
+    await db.ref('items').push({
+      title,
+      type: $('uType').value,
+      logoUrl: uLogo.get(),
+      html,
+      submitterName: profile.name,
+      createdAt: firebase.database.ServerValue.TIMESTAMP,
+      updatedAt: firebase.database.ServerValue.TIMESTAMP,
+      ratingSum: 0,
+      ratingCount: 0
+    });
+    e.target.reset();
+    uLogo.clear();
+    uHtml.clear();
+    setUploadStatus('Uploaded! It will appear on the site within 1 minute.', 'ok');
+    toast('Uploaded! It will appear within 1 minute.');
+  } catch (err) {
+    setUploadStatus('Error: ' + friendlyError(err), 'error');
+  }
+});
+
+// ---------- ADMIN HELP CHAT (TWO-WAY) ----------
+function openChat() {
+  if (!chatId) {
+    $('chatBox').innerHTML = '<p class="empty">এখনো কোনো মেসেজ নেই। নিচে লিখে পাঠান।</p>';
+    return;
+  }
+  if (chatRef) return; // already listening
+  chatRef = db.ref('supportMessages/' + chatId);
+  chatRef.on('value',
+    snap => renderChat(snap.val() || {}),
+    err => toast(friendlyError(err), 'error'));
+}
+
+function renderChat(msgs) {
+  const keys = Object.keys(msgs)
+    .sort((a, b) => (msgs[a].createdAt || 0) - (msgs[b].createdAt || 0));
+
+  $('chatBox').innerHTML = keys.length
+    ? keys.map(k => {
+        const m = msgs[k];
+        const fromAdmin = m.from === 'admin';
+        return `<div class="bubble ${fromAdmin ? 'admin' : 'user'}">
+          <small>${fromAdmin ? 'Admin' : 'You'} · ${esc(fmtTime(m.createdAt))}</small>${esc(m.text)}
+        </div>`;
+      }).join('')
+    : '<p class="empty">এখনো কোনো মেসেজ নেই। নিচে লিখে পাঠান।</p>';
+
+  $('chatBox').scrollTop = $('chatBox').scrollHeight;
+}
+
+$('chatForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const text = $('chatText').value.trim();
+
+  if (!text) {
+    $('chatStatus').className = 'status error';
+    $('chatStatus').textContent = 'মেসেজ লিখুন।';
+    return;
+  }
+  if (text.length > 2000) {
+    $('chatStatus').className = 'status error';
+    $('chatStatus').textContent = 'মেসেজ ২০০০ অক্ষরের মধ্যে রাখুন।';
+    return;
+  }
+
+  // First message creates this device's conversation
+  if (!chatId) {
+    chatId = db.ref('supportMessages').push().key;
+    localStorage.setItem(CHAT_KEY, chatId);
+    chatRef = null;
+  }
+
+  const profile = getProfile();
+  $('chatSend').disabled = true;
+  try {
+    await db.ref('supportMessages/' + chatId).push({
+      from: 'user',
+      name: profile?.name || 'User',
+      text,
+      createdAt: firebase.database.ServerValue.TIMESTAMP
+    });
+    $('chatText').value = '';
+    $('chatStatus').className = 'status ok';
+    $('chatStatus').textContent = 'Sent.';
+    openChat();
+  } catch (err) {
+    $('chatStatus').className = 'status error';
+    $('chatStatus').textContent = 'Error: ' + friendlyError(err);
+  } finally {
+    $('chatSend').disabled = false;
+  }
+});
+
+// ---------- KEYBOARD ----------
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  closePlay();
+  closeDetails();
+  toggleMenu(false);
+});
+
+// ---------- INIT ----------
+uLogo.refresh();
+showView('home');
+</script>
+</body>
+</html>
